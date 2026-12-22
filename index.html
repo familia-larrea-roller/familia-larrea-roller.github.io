@@ -61,7 +61,7 @@ footer{grid-column:1/-1;font-size:13px;color:#6b6a65}
 </main>
 <script type="text/plain" id=app>
 const TODAS=window.DATOS.filas,IMAGENES=window.DATOS.imagenes;const ENTRE='Entre la familia';const D=TODAS.filter(x=>x[3]!=ENTRE);
-const COLOR={'Comida':'#2a78d6','Auto y transporte':'#1baf7a','Vivienda':'#eda100','Deudas':'#008300','Educación':'#4a3aa7','Salud':'#e34948','Familia y personales':'#e87ba4','Terrenos y proyectos':'#eb6834','Sin clasificar':'#a5a49c'};
+const COLOR={'Comida':'#2a78d6','Auto y transporte':'#1baf7a','Casa':'#eda100','Deudas':'#008300','Educación':'#4a3aa7','Salud':'#e34948','Social y regalos':'#e87ba4','Terrenos y proyectos':'#eb6834','Cuidado personal y ropa':'#00a3c4','Apoyo a los hijos':'#8a6d3b','Sin clasificar':'#a5a49c'};
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S=n=>'S/ '+n.toLocaleString('es-PE',{maximumFractionDigits:0});
 const fecha=s=>new Date(s+'T12:00');const hoy=new Date();const Y=hoy.getFullYear(),M=hoy.getMonth();
@@ -81,13 +81,13 @@ $('total').textContent=S(T);
 let comp='';if(sel<6){const lim=Math.min(+b,+hoy+864e5);const largo=lim-a;const ant=suma(D.filter(x=>{const d=fecha(x[0]);return d>=new Date(a-largo)&&d<a}));if(ant)comp=`${T>=ant?'▲':'▼'} ${Math.abs(Math.round((T/ant-1)*100))}% frente al período anterior (${S(ant)})`}
 $('comp').textContent=comp;
 const C=agrupa(R,x=>x[3]).filter(c=>c[1]>0);let ang=-Math.PI/2;const pt=(g,rad)=>`${100+rad*Math.cos(g)},${100+rad*Math.sin(g)}`;
-$('pie').innerHTML='<svg width=200 height=200 viewBox="0 0 200 200">'+C.map(([k,v])=>{const d=Math.min(v/T*2*Math.PI,2*Math.PI-.001);const f=ang+d;const g=d>Math.PI?1:0;const p=`M${pt(ang,95)}A95,95 0 ${g} 1 ${pt(f,95)}L${pt(f,55)}A55,55 0 ${g} 0 ${pt(ang,55)}Z`;ang=f;return `<path d="${p}" fill="${COLOR[k]}" stroke="#fcfcfb" stroke-width=2><title>${e(k)}: ${S(v)} (${Math.round(v/T*100)}%)</title></path>`}).join('')+'</svg>';
+$('pie').innerHTML='<svg width=200 height=200 viewBox="0 0 200 200">'+C.map(([k,v])=>{const d=Math.min(v/T*2*Math.PI,2*Math.PI-.001);const f=ang+d;const g=d>Math.PI?1:0;const p=`M${pt(ang,95)}A95,95 0 ${g} 1 ${pt(f,95)}L${pt(f,55)}A55,55 0 ${g} 0 ${pt(ang,55)}Z`;ang=f;return `<path d="${p}" fill="${COLOR[k]}" stroke="#fcfcfb" stroke-width=2><meta property="og:title" content="Cuentas de la familia"><title>${e(k)}: ${S(v)} (${Math.round(v/T*100)}%)</title></path>`}).join('')+'</svg>';
 const mx=Math.max(1,...C.map(c=>c[1]));
 $('barras').innerHTML=C.map(([k,v])=>`<div class=fila><span><i class=c style="background:${COLOR[k]}"></i>${e(k)}</span><div><div class=b style="width:${v/mx*100}%;background:${COLOR[k]}"></div></div><span class=n>${S(v)} · ${Math.round(v/T*100)}%</span></div>`).join('')||'<p class=sub>No hay montos en este período.</p>';
 $('personas').innerHTML=agrupa(R,x=>x[1]).map(([k,v,r])=>{const c=agrupa(r,x=>x[3]).filter(c=>c[0]!='Sin clasificar'&&c[1]>0).slice(0,3);return `<div class=fila><span><b>${e(k)}</b></span><span class=sub>${c.map(y=>`${e(y[0])} ${S(y[1])}`).join(' · ')}</span><span class=n><b>${S(v)}</b></span></div>`}).join('');
 $('detalle').innerHTML=agrupa(R,x=>x[3]).map(([k,v,r])=>`<details><summary><span><i class=c style="background:${COLOR[k]}"></i>${e(k)}</span><span>${S(v)}</span></summary>${agrupa(r,x=>x[4]).map(([sk,sv,sr])=>`<details><summary><span>${e(sk)}</span><span>${S(sv)}</span></summary>${lista(sr)}</details>`).join('')}</details>`).join('');
 const fam=TODAS.filter(x=>{const d=fecha(x[0]);return x[3]==ENTRE&&d>=a&&d<b});
-const falta=[['Transferencias entre la familia, sin detalle (no se cuentan como gasto)',fam],['Pagos sin descripción',R.filter(x=>!x[2])],['Sin categoría (con descripción)',R.filter(x=>x[3]=='Sin clasificar'&&x[2])],['Sin monto',R.filter(x=>x[5]==null)],['Montos mayores a S/ 5,000, sin sumar',R.filter(x=>x[7])]];
+const falta=[['Transferencias entre la familia, sin detalle (no se cuentan como gasto)',fam],['Pagos sin descripción',R.filter(x=>!x[2])],['Sin categoría (con descripción)',R.filter(x=>x[3]=='Sin clasificar'&&x[2])],['Sin monto',R.filter(x=>x[5]==null)],['Montos por revisar, sin sumar',R.filter(x=>x[7])]];
 $('falta').innerHTML=falta.map(([t,r])=>`<div class=it><b>${r.length}</b>${t}${suma(r)?` · ${S(suma(r))}`:''}${r.length?`<details><summary>ver</summary><div style="overflow:auto;max-height:340px">${lista(r)}</div></details>`:''}</div>`).join('');
 $('pie2').textContent=`Comprobantes en el período: ${R.length}, ${R.filter(vale).length} con monto sumado (historial: ${TODAS.length} de ${IMAGENES} archivos del chat). Los montos, destinatarios y categorías se leen automáticamente y pueden tener errores.`;
 }
