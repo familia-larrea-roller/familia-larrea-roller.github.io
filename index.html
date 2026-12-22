@@ -116,9 +116,14 @@ const l=new FileReader();l.onload=()=>google.script.run.withFailureHandler(x=>{$
 $('env').onclick=()=>{if(!leido)return;$('env').disabled=true;google.script.run.withFailureHandler(x=>{$('env').disabled=false;aviso(x)}).withSuccessHandler(()=>{$('env').disabled=false;leido=null;$('ok').hidden=false;$('conf').hidden=true;$('det').value='';$('foto').value='';$('nomf').textContent=''}).confirmar(TOKEN,{archivo:leido.archivo,op:leido.op,monto:$('cm').value,dest:$('cp').value,fecha:$('cf').value,detalle:$('det').value})};
 </script>
 <script>
-const $=i=>document.getElementById(i);let TOKEN='';
+const $=i=>document.getElementById(i);let TOKEN='',PRIMERO='';
+const INVITA=new URLSearchParams(location.hash.slice(1)).get('i')||'';
+$('yo').onchange=()=>{PRIMERO='';$('mal').hidden=true;$('cod').value=''};
 $('fe').onsubmit=ev=>{ev.preventDefault();const b=ev.target.querySelector('button');b.disabled=true;b.textContent='ENTRANDO…';
 const fin=m=>{b.disabled=false;b.textContent='ENTRAR';$('mal').textContent=m;$('mal').hidden=false;$('cod').value=''};
-google.script.run.withFailureHandler(x=>fin(x.message)).withSuccessHandler(r=>{if(r.error)return fin(r.error);TOKEN=r.token;window.DATOS=r.datos;
-const s=document.createElement('script');s.textContent=$('app').textContent;document.body.appendChild(s);$('quien').value=$('yo').value;$('quien').disabled=true;$('entrada').hidden=true}).entrar($('yo').value,$('cod').value)};
+const cod=$('cod').value,antes=PRIMERO;PRIMERO='';
+google.script.run.withFailureHandler(x=>fin(x.message)).withSuccessHandler(r=>{if(r.error)return fin(r.error);
+if(r.nuevo){PRIMERO=cod;fin('Es tu primera vez: escribe de nuevo el mismo código para guardarlo.');return}
+TOKEN=r.token;window.DATOS=r.datos;
+const s=document.createElement('script');s.textContent=$('app').textContent;document.body.appendChild(s);$('quien').value=$('yo').value;$('quien').disabled=true;$('entrada').hidden=true}).entrar($('yo').value,antes||cod,INVITA,antes?cod:'')};
 </script></body></html>
